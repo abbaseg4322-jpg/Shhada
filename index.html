@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إصدار الشهادات</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #c0392b;
+            --bg-color: #f4f4f9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            text-align: center;
+        }
+        button {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #1a252f;
+        }
+        .admin-toggle {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .admin-toggle a {
+            color: #7f8c8d;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .hidden {
+            display: none !important;
+        }
+        
+        /* تصميم الشهادة */
+        #certificate-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        .certificate {
+            width: 800px;
+            min-height: 550px;
+            border: 15px solid var(--primary-color);
+            padding: 40px;
+            background: #fff;
+            position: relative;
+            box-sizing: border-box;
+            outline: 5px solid #bdc3c7;
+            outline-offset: -10px;
+        }
+        .cert-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .cert-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 0;
+        }
+        .cert-body {
+            font-size: 22px;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .user-name-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+            margin: 15px 0;
+            text-decoration: underline;
+        }
+        .cert-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 50px;
+            font-size: 18px;
+        }
+        .signature-area {
+            text-align: center;
+        }
+        .seal {
+            width: 120px;
+            height: 120px;
+            border: 4px double var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-weight: bold;
+            font-size: 18px;
+            transform: rotate(-15deg);
+            opacity: 0.8;
+        }
+        .motto {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 30px;
+            color: #7f8c8d;
+        }
+
+        /* جدول الإدارة */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .print-btn {
+            background-color: #27ae60;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        /* إعدادات الطباعة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-wrapper, #certificate-wrapper * {
+                visibility: visible;
+            }
+            #certificate-wrapper {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+            }
+            .certificate {
+                width: 100%;
+                border: 10px solid var(--primary-color);
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- رابط الدخول للإدارة -->
+    <div class="admin-toggle">
+        <a onclick="showAdminLogin()">تسجيل دخول الإدارة</a>
+    </div>
+
+    <!-- قسم المستخدم: إدخال الاسم -->
+    <div id="user-section">
+        <h1>إصدار شهادة إلكترونية</h1>
+        <div class="form-group">
+            <input type="text" id="member-name" placeholder="أدخل الاسم الرباعي أو الثلاثي هنا..." required>
+            <button onclick="generateCertificate()">إصدار الشهادة</button>
+        </div>
+    </div>
+
+    <!-- قسم تسجيل دخول الإدارة -->
+    <div id="admin-login-section" class="hidden">
+        <h2>لوحة التحكم</h2>
+        <div class="form-group">
+            <input type="password" id="admin-pass" placeholder="أدخل رمز المرور...">
+            <button onclick="loginAdmin()">دخول</button>
+            <button onclick="goHome()" style="background:#7f8c8d;">رجوع</button>
+        </div>
+    </div>
+
+    <!-- قسم لوحة التحكم (الأسماء المصدرة) -->
+    <div id="admin-dashboard" class="hidden">
+        <h2>سجل الشهادات المصدرة</h2>
+        <button onclick="goHome()" style="background:#7f8c8d; margin-bottom:15px;">العودة للرئيسية</button>
+        <button onclick="clearData()" style="background:var(--accent-color); margin-bottom:15px;">مسح السجل</button>
+        <table id="members-table">
+            <thead>
+                <tr>
+                    <th>رقم العضوية</th>
+                    <th>الاسم</th>
+                    <th>تاريخ الإصدار</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- سيتم إضافة البيانات هنا برمجياً -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- معاينة الشهادة -->
+    <div id="certificate-wrapper" class="hidden">
+        <div class="certificate" id="cert-content">
+            <div class="cert-header">
+                <h2 class="cert-title">شهادة عضوية</h2>
+            </div>
+            
+            <div class="cert-body">
+                تشهد إدارة [ادارة المكودة] بأن السيد/السيدة:
+                <span class="user-name-display" id="display-name"></span>
+                قد تم اعتماده/اعتمادها عضواً ضمن كوادرنا الكوادين من الدرجة الأولى، وذلك تقديراً لجهوده/جهودها والتزامه/التزامها بالمهام والمسؤوليات الموكلة إليه/إليها.<br><br>
+                وقد مُنحت له/لها هذه الشهادة تأكيداً لعضويته/عضويتها، متمنين له/لها دوام التوفيق والنجاح والعطاء.
+            </div>
+
+            <div class="cert-footer">
+                <div class="details">
+                    <p><strong>رقم العضوية:</strong> <span id="display-id"></span></p>
+                    <p><strong>تاريخ الإصدار:</strong> <span id="display-date"></span></p>
+                </div>
+                
+                <div class="seal">
+                    ختم الإدارة<br>المعتمد
+                </div>
+
+                <div class="signature-area">
+                    <p><strong>رئيس/مدير أم هديل</strong></p>
+                    <p>الاسم: هند وضاح شمعون</p>
+                    <p><em>( التوقيع )</em></p>
+                </div>
+            </div>
+            
+            <div class="motto">معاً نحو مزيد من الكوادة والتقدم</div>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;" id="print-controls" class="hidden">
+        <button onclick="window.print()" style="background: #27ae60; font-size: 18px;">🖨️ طباعة الشهادة</button>
+        <button onclick="goHome()" style="background: #7f8c8d; font-size: 18px;">رجوع</button>
+    </div>
+</div>
+
+<script>
+    // تهيئة قاعدة البيانات المحلية (Local Storage)
+    let certificates = JSON.parse(localStorage.getItem('certificatesData')) || [];
+
+    // دوال التنقل بين الواجهات
+    function hideAll() {
+        document.getElementById('user-section').classList.add('hidden');
+        document.getElementById('admin-login-section').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
+        document.getElementById('certificate-wrapper').classList.add('hidden');
+        document.getElementById('print-controls').classList.add('hidden');
+    }
+
+    function goHome() {
+        hideAll();
+        document.getElementById('user-section').classList.remove('hidden');
+        document.getElementById('member-name').value = '';
+    }
+
+    function showAdminLogin() {
+        hideAll();
+        document.getElementById('admin-login-section').classList.remove('hidden');
+    }
+
+    // تسجيل الدخول بكلمة المرور المطلوبة
+    function loginAdmin() {
+        const pass = document.getElementById('admin-pass').value;
+        if(pass === 'abbas') {
+            hideAll();
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            document.getElementById('admin-pass').value = '';
+            renderTable();
+        } else {
+            alert('رمز المرور خاطئ!');
+        }
+    }
+
+    // إصدار الشهادة وحفظها
+    function generateCertificate() {
+        const nameInput = document.getElementById('member-name').value.trim();
+        if(!nameInput) {
+            alert('يرجى إدخال الاسم أولاً.');
+            return;
+        }
+
+        const dateStr = new Date().toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+        
+        // حساب رقم العضوية بناءً على العدد الحالي
+        const newId = certificates.length > 0 ? certificates[certificates.length - 1].id + 1 : 1;
+
+        const newCert = {
+            id: newId,
+            name: nameInput,
+            date: dateStr
+        };
+
+        // الحفظ في Local Storage
+        certificates.push(newCert);
+        localStorage.setItem('certificatesData', JSON.stringify(certificates));
+
+        // عرض الشهادة للطباعة
+        showCertificate(newCert);
+    }
+
+    // عرض الشهادة على الشاشة للطباعة
+    function showCertificate(certData) {
+        hideAll();
+        document.getElementById('certificate-wrapper').classList.remove('hidden');
+        document.getElementById('print-controls').classList.remove('hidden');
+
+        // تعبئة البيانات في الكليشة
+        document.getElementById('display-name').innerText = certData.name;
+        document.getElementById('display-id').innerText = certData.id;
+        document.getElementById('display-date').innerText = certData.date;
+    }
+
+    // عرض جدول الإدارة
+    function renderTable() {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        
+        certificates.forEach(cert => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${cert.id}</td>
+                <td>${cert.name}</td>
+                <td>${cert.date}</td>
+                <td><button class="print-btn" onclick='printSpecificCert(${JSON.stringify(cert)})'>طباعة</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // طباعة شهادة سابقة من جدول الإدارة
+    function printSpecificCert(certData) {
+        showCertificate(certData);
+    }
+
+    // مسح السجل (اختياري للإدارة)
+    function clearData() {
+        if(confirm('هل أنت متأكد من مسح جميع الشهادات المصدرة؟ لا يمكن التراجع عن هذه الخطوة.')) {
+            certificates = [];
+            localStorage.removeItem('certificatesData');
+            renderTable();
+        }
+    }
+</script>
+
+</body>
+</html>
